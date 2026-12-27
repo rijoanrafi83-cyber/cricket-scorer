@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b5c38" />
+  <meta name="theme-color" content="#063722" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ক্রিকেট স্কোর" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ক্রিকেট স্কোরার</title>
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -20,7 +22,7 @@
     <!-- Top App Bar -->
     <header class="topbar">
       <div class="topbar-brand">
-        <img src="./icon.svg" alt="" class="brand-icon" />
+        <img src="./icon-192.png" alt="Cricket Scorer" class="brand-icon" />
         <div class="brand-text">
           <span id="app-title" class="brand-title">ক্রিকেট স্কোরার</span>
           <span id="match-subtitle" class="brand-sub"></span>
@@ -205,6 +207,7 @@
         <!-- Match Over Banner inside Live View -->
         <div id="match-result-banner" class="result-banner hidden">
           <div id="match-result-text" class="result-title"></div>
+          <div id="match-result-motm" class="result-motm hidden"></div>
           <div class="result-actions">
             <button type="button" class="btn-primary btn-sm" id="btn-result-scorecard">স্কোরকার্ড</button>
             <button type="button" class="btn-secondary btn-sm" id="btn-result-share">শেয়ার</button>
@@ -306,6 +309,7 @@
 
       <!-- SCORECARD TAB -->
       <section id="view-scorecard" class="view view-scorecard hidden">
+        <div id="scorecard-motm-slot"></div>
         <div class="seg-control mb-10" id="scorecard-innings-tabs"></div>
         <div id="scorecard-content"></div>
         <div class="card action-card-row">
@@ -360,6 +364,7 @@
     <!-- Reusable Modal / Bottom Sheet -->
     <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
       <div class="modal-sheet" id="modal-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
         <div class="modal-head">
           <h3 id="modal-title"></h3>
           <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>

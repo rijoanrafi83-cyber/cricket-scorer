@@ -157,7 +157,19 @@
         other: 'অন্যান্য'
       },
       maiden: 'মেডেন',
-      targetReached: 'টার্গেট পূরণ!'
+      targetReached: 'টার্গেট পূরণ!',
+      motmLabel: 'ম্যান অফ দ্য ম্যাচ',
+      motmChange: 'বদলান',
+      motmPickTitle: 'ম্যান অফ দ্য ম্যাচ বেছে নিন',
+      motmAuto: 'অটো (আন্তর্জাতিক নিয়ম)',
+      motmImpact: 'ইমপ্যাক্ট',
+      motmWinning: 'জয়ী দলের সেরা',
+      motmLoneWarrior: 'অসাধারণ একক লড়াই',
+      motmManual: 'ম্যানুয়ালি নির্বাচিত',
+      motmCatches: 'ক্যাচ',
+      motmRunOuts: 'রান আউট',
+      motmStumpings: 'স্টাম্পিং',
+      motmTieNote: 'টাই ম্যাচ — সেরা ইমপ্যাক্ট'
     },
     en: {
       appTitle: 'Cricket Scorer',
@@ -308,7 +320,19 @@
         other: 'Other'
       },
       maiden: 'Maiden',
-      targetReached: 'Target chased!'
+      targetReached: 'Target chased!',
+      motmLabel: 'Player of the Match',
+      motmChange: 'Change',
+      motmPickTitle: 'Select Player of the Match',
+      motmAuto: 'Auto (International Rules)',
+      motmImpact: 'Impact',
+      motmWinning: 'Winning Side',
+      motmLoneWarrior: 'Standout Effort',
+      motmManual: 'Manually Selected',
+      motmCatches: 'ct',
+      motmRunOuts: 'ro',
+      motmStumpings: 'st',
+      motmTieNote: 'Tied Match — Top Impact'
     }
   };
 
@@ -718,6 +742,7 @@
       outBatter.isOut = true;
       outBatter.retiredHurt = false;
       outBatter.dismissalText = formatDismissal(wicket, bowler.name);
+      outBatter.dismissal = { kind: wicket.kind, fielder: (wicket.fielder || '').trim() };
       if (wicket.kind !== 'runout' && wicket.kind !== 'other') {
         bowler.wickets += 1;
       }
@@ -913,6 +938,255 @@
     showToast(t().undoDone);
   }
 
+  function getWinningTeamIdx(match) {
+    if (!match || match.status !== 'completed' || match.innings.length < 2) return null;
+    const innB = match.innings[match.innings.length - 1];
+    const innA = match.innings[match.innings.length - 2];
+    if (innB.runs > innA.runs) return innB.battingTeamIdx;
+    if (innA.runs > innB.runs) return innA.battingTeamIdx;
+    return null;
+  }
+
+  function computePlayerImpacts(match) {
+    if (!match || !match.innings || !match.innings.length) return [];
+    const playersMap = new Map();
+
+    const getOrCreate = (teamIdx, rawName) => {
+      const cleanName = String(rawName || '').trim();
+      if (!cleanName) return null;
+      const key = `${teamIdx}::${cleanName.toLowerCase()}`;
+      if (!playersMap.has(key)) {
+        playersMap.set(key, {
+          key,
+          teamIdx,
+          teamName: match.teams[teamIdx] || '',
+          name: cleanName,
+          runs: 0,
+          balls: 0,
+          fours: 0,
+          sixes: 0,
+          timesOut: 0,
+          notOutChaseWin: false,
+          bowlBalls: 0,
+          maidens: 0,
+          bowlRuns: 0,
+          wickets: 0,
+          catches: 0,
+          runOuts: 0,
+          stumpings: 0,
+          batImpact: 0,
+          bowlImpact: 0,
+          fieldImpact: 0,
+          rawScore: 0,
+          finalScore: 0
+        });
+      }
+      return playersMap.get(key);
+    };
+
+    let totalMatchRuns = 0;
+    let totalMatchBalls = 0;
+    const winnerIdx = getWinningTeamIdx(match);
+    const matchOvers = Math.max(1, match.overs || 6);
+
+    match.innings.forEach((inn) => {
+      totalMatchRuns += inn.runs || 0;
+      totalMatchBalls += inn.legalBalls || 0;
+    });
+
+    const matchRPO = totalMatchBalls > 0 ? (totalMatchRuns * 6) / totalMatchBalls : 6;
+    const matchSR = totalMatchBalls > 0 ? (totalMatchRuns * 100) / totalMatchBalls : 100;
+    const effectiveMatchRPO = Math.max(4, Math.min(matchRPO, matchOvers <= 3 ? 14 : 18));
+    const chaseFinisherMin = Math.min(15, matchOvers * 6);
+    const minBallsForSR = matchOvers <= 3 ? 2 : 5;
+
+    match.innings.forEach((inn) => {
+      const batTeam = inn.battingTeamIdx;
+      const bowlTeam = inn.bowlingTeamIdx;
+      const isWinningChase = inn.target !== null && winnerIdx === batTeam;
+
+      (inn.batters || []).forEach((b) => {
+        if (!b.name) return;
+        const p = getOrCreate(batTeam, b.name);
+        if (!p) return;
+        p.runs += b.runs || 0;
+        p.balls += b.balls || 0;
+        p.fours += b.fours || 0;
+        p.sixes += b.sixes || 0;
+        if (b.isOut) p.timesOut += 1;
+        if (isWinningChase && !b.isOut && (b.runs || 0) >= chaseFinisherMin) {
+          p.notOutChaseWin = true;
+        }
+        // Credit fielding dismissals to the bowling team
+        if (b.dismissal && b.dismissal.fielder) {
+          const fp = getOrCreate(bowlTeam, b.dismissal.fielder);
+          if (fp) {
+            if (b.dismissal.kind === 'caught') fp.catches += 1;
+            else if (b.dismissal.kind === 'runout') fp.runOuts += 1;
+            else if (b.dismissal.kind === 'stumped') fp.stumpings += 1;
+          }
+        }
+      });
+
+      (inn.bowlers || []).forEach((bw) => {
+        if (!bw.name) return;
+        if ((bw.legalBalls || 0) === 0 && (bw.wickets || 0) === 0 && (bw.runs || 0) === 0) return;
+        const p = getOrCreate(bowlTeam, bw.name);
+        if (!p) return;
+        p.bowlBalls += bw.legalBalls || 0;
+        p.maidens += bw.maidens || 0;
+        p.bowlRuns += bw.runs || 0;
+        p.wickets += bw.wickets || 0;
+      });
+    });
+
+    const list = [];
+    playersMap.forEach((p) => {
+      // Skip players who never actually contributed
+      if (p.balls === 0 && p.runs === 0 && p.bowlBalls === 0 && p.wickets === 0 && p.catches === 0 && p.runOuts === 0 && p.stumpings === 0) {
+        return;
+      }
+
+      // 1. Batting Impact (ICC-style runs + tempo vs match SR + boundaries + milestones)
+      let batPts = p.runs * 1.0 + p.fours * 0.7 + p.sixes * 1.25;
+      if (p.balls >= minBallsForSR && p.runs > 0) {
+        const sr = (p.runs * 100) / p.balls;
+        const srImpact = ((sr - matchSR) / 100) * Math.min(p.runs, 60) * 0.25;
+        batPts += Math.max(-10, Math.min(18, srImpact));
+      }
+      if (p.runs >= 100) batPts += 18;
+      else if (p.runs >= 50) batPts += 10;
+      else if (matchOvers <= 10 && p.runs >= 30) batPts += 6;
+      else if (matchOvers <= 6 && p.runs >= 20) batPts += 3;
+      if (p.notOutChaseWin) batPts += 6;
+      if (p.runs === 0 && p.timesOut > 0) batPts -= 4;
+
+      // 2. Bowling Impact (wickets + economy vs match RPO + maidens + haul milestones)
+      let bowlPts = p.wickets * 18 + p.maidens * 8;
+      if (p.bowlBalls >= 3) {
+        const overs = p.bowlBalls / 6;
+        const econ = (p.bowlRuns * 6) / p.bowlBalls;
+        const econImpact = (effectiveMatchRPO - econ) * overs * 1.8;
+        bowlPts += Math.max(-14, Math.min(20, econImpact));
+      }
+      if (p.wickets >= 5) bowlPts += 18;
+      else if (p.wickets >= 4) bowlPts += 11;
+      else if (p.wickets >= 3) bowlPts += 6;
+      else if (matchOvers <= 8 && p.wickets >= 2) bowlPts += 4;
+
+      // 3. Fielding Impact
+      const fieldPts = p.catches * 5 + p.stumpings * 6 + p.runOuts * 7;
+
+      const raw = batPts + bowlPts + fieldPts;
+      // Winning team bias (just like international matches: close battles favor the winner)
+      const winnerMult = winnerIdx === null ? 1 : (p.teamIdx === winnerIdx ? 1.2 : 1.0);
+      const finalScore = raw > 0 ? raw * winnerMult : raw;
+
+      p.batImpact = Math.round(batPts * 10) / 10;
+      p.bowlImpact = Math.round(bowlPts * 10) / 10;
+      p.fieldImpact = Math.round(fieldPts * 10) / 10;
+      p.rawScore = Math.round(raw * 10) / 10;
+      p.finalScore = Math.round(finalScore * 10) / 10;
+      list.push(p);
+    });
+
+    list.sort((a, b) => {
+      if (b.finalScore !== a.finalScore) return b.finalScore - a.finalScore;
+      if (b.wickets !== a.wickets) return b.wickets - a.wickets;
+      return b.runs - a.runs;
+    });
+    return list;
+  }
+
+  function getManOfTheMatch(match) {
+    if (!match || match.status !== 'completed') return null;
+    const impacts = computePlayerImpacts(match);
+    if (!impacts.length) return null;
+    const winnerIdx = getWinningTeamIdx(match);
+    if (match.manualMotmKey) {
+      const found = impacts.find((p) => p.key === match.manualMotmKey);
+      if (found) return { player: found, isManual: true, winnerIdx, candidates: impacts };
+    }
+    return { player: impacts[0], isManual: false, winnerIdx, candidates: impacts };
+  }
+
+  function buildMotmStatPills(p, includeField = true) {
+    const str = t();
+    const pills = [];
+    if (p.runs > 0 || p.balls > 0) {
+      const star = p.timesOut === 0 ? '*' : '';
+      let batTxt = `🏏 ${p.runs}${star}(${p.balls})`;
+      if (p.fours > 0 || p.sixes > 0) {
+        const bParts = [];
+        if (p.fours > 0) bParts.push(`${p.fours}×4`);
+        if (p.sixes > 0) bParts.push(`${p.sixes}×6`);
+        batTxt += ` • ${bParts.join(' ')}`;
+      }
+      pills.push(batTxt);
+    }
+    if (p.bowlBalls > 0 || p.wickets > 0) {
+      pills.push(`🎯 ${p.wickets}/${p.bowlRuns} (${formatOvers(p.bowlBalls)})`);
+    }
+    if (includeField) {
+      if (p.catches > 0) pills.push(`🧤 ${p.catches} ${str.motmCatches}`);
+      if (p.stumpings > 0) pills.push(`🧤 ${p.stumpings} ${str.motmStumpings}`);
+      if (p.runOuts > 0) pills.push(`⚡ ${p.runOuts} ${str.motmRunOuts}`);
+    }
+    return pills;
+  }
+
+  function formatMotmShort(p) {
+    const parts = [];
+    if (p.runs > 0 || p.balls > 0) parts.push(`${p.runs}${p.timesOut === 0 ? '*' : ''}(${p.balls})`);
+    if (p.bowlBalls > 0 || p.wickets > 0) parts.push(`${p.wickets}/${p.bowlRuns}`);
+    return parts.join(' & ');
+  }
+
+  function openMotmPickerModal(match) {
+    if (!match) return;
+    const info = getManOfTheMatch(match);
+    if (!info) return;
+    const str = t();
+    const currentKey = match.manualMotmKey || '';
+    const autoTop = info.candidates[0];
+
+    openModal(str.motmPickTitle, `
+      <div class="menu-list">
+        <button type="button" class="menu-item ${!currentKey ? 'btn-secondary' : ''}" data-motm-key="__auto__">
+          <span>🏆 ${str.motmAuto}<br><small style="opacity:0.78">${escapeHtml(autoTop.name)} (${escapeHtml(formatMotmShort(autoTop))})</small></span>
+          <strong>${!currentKey ? '✓' : ''}</strong>
+        </button>
+        ${info.candidates.map((p) => `
+          <button type="button" class="menu-item ${currentKey === p.key ? 'btn-secondary' : ''}" data-motm-key="${escapeHtml(p.key)}">
+            <span>
+              <strong>${escapeHtml(p.name)}</strong> <small style="opacity:0.72">(${escapeHtml(p.teamName)})</small><br>
+              <small style="opacity:0.82">${escapeHtml(formatMotmShort(p)) || '—'} • ${str.motmImpact}: ${p.finalScore}</small>
+            </span>
+            <strong>${currentKey === p.key ? '✓' : ''}</strong>
+          </button>
+        `).join('')}
+      </div>
+    `, (body) => {
+      body.querySelectorAll('[data-motm-key]').forEach((btn) => {
+        btn.onclick = () => {
+          const k = btn.dataset.motmKey;
+          match.manualMotmKey = k === '__auto__' ? null : k;
+          if (state.match && state.match.id === match.id) {
+            state.match.manualMotmKey = match.manualMotmKey;
+            saveState();
+          }
+          const hIdx = historyList.findIndex((x) => x.id === match.id);
+          if (hIdx >= 0) {
+            historyList[hIdx].manualMotmKey = match.manualMotmKey;
+            saveHistory();
+          }
+          closeModal();
+          render();
+        };
+      });
+    });
+  }
+
   function buildShareSummary(match) {
     if (!match) return '';
     const lines = [];
@@ -937,6 +1211,11 @@
       }
     });
     if (match.resultText) lines.push(`\n${match.resultText}`);
+    const motm = getManOfTheMatch(match);
+    if (motm) {
+      const p = motm.player;
+      lines.push(`⭐ ${t().motmLabel}: ${p.name} (${p.teamName}) — ${formatMotmShort(p)}`);
+    }
     return lines.join('\n');
   }
 
@@ -1729,6 +2008,14 @@
       const lastInnB = match.innings[match.currentInningsIdx];
       const isTie = Boolean(lastInnA && lastInnB && lastInnA.runs === lastInnB.runs);
       $('match-result-text').textContent = match.resultText;
+      const motmEl = $('match-result-motm');
+      const motm = getManOfTheMatch(match);
+      if (motm) {
+        motmEl.classList.remove('hidden');
+        motmEl.innerHTML = `⭐ ${str.motmLabel}: <strong>${escapeHtml(motm.player.name)}</strong> (${escapeHtml(formatMotmShort(motm.player))})`;
+      } else {
+        motmEl.classList.add('hidden');
+      }
       let actionsHtml = `
         <button type="button" class="btn-primary btn-sm" id="btn-result-scorecard">${str.scorecard}</button>
         <button type="button" class="btn-secondary btn-sm" id="btn-result-share">${str.share}</button>
@@ -1743,6 +2030,7 @@
     } else if (match.status === 'break') {
       resBanner.classList.remove('hidden');
       $('match-result-text').textContent = str.inningsEnded(match.teams[inn.battingTeamIdx], inn.runs, inn.wickets, formatOvers(inn.legalBalls));
+      $('match-result-motm').classList.add('hidden');
       resBanner.querySelector('.result-actions').innerHTML = `
         <button type="button" class="btn-primary btn-sm" id="btn-break-start">${str.startSecondInnings}</button>
         <button type="button" class="btn-secondary btn-sm" id="btn-break-sc">${str.scorecard}</button>
@@ -1829,8 +2117,43 @@
     const match = getActiveMatchForView();
     const str = t();
     if (!match) {
+      $('scorecard-motm-slot').innerHTML = '';
       $('scorecard-content').innerHTML = `<div class="card empty-state">${str.noOversYet}</div>`;
       return;
+    }
+    const motmSlot = $('scorecard-motm-slot');
+    const motm = getManOfTheMatch(match);
+    if (motm) {
+      const p = motm.player;
+      const pills = buildMotmStatPills(p);
+      const reasonTxt = motm.isManual
+        ? str.motmManual
+        : (motm.winnerIdx === null ? str.motmTieNote : (p.teamIdx === motm.winnerIdx ? str.motmWinning : str.motmLoneWarrior));
+      motmSlot.innerHTML = `
+        <div class="motm-card">
+          <div class="motm-top">
+            <span class="motm-badge">★ ${str.motmLabel}</span>
+            <button type="button" class="motm-edit-btn" id="btn-change-motm">${str.motmChange}</button>
+          </div>
+          <div class="motm-main">
+            <div class="motm-trophy" aria-hidden="true">🏆</div>
+            <div class="motm-info">
+              <div class="motm-name">${escapeHtml(p.name)}</div>
+              <div class="motm-team">${escapeHtml(p.teamName)}</div>
+            </div>
+          </div>
+          <div class="motm-stats-row">
+            ${pills.map((pill) => `<span class="motm-stat-pill">${escapeHtml(pill)}</span>`).join('')}
+          </div>
+          <div class="motm-impact-note">
+            <span>${escapeHtml(reasonTxt)}</span>
+            <span>${str.motmImpact}: ${p.finalScore}</span>
+          </div>
+        </div>
+      `;
+      motmSlot.querySelector('#btn-change-motm')?.addEventListener('click', () => openMotmPickerModal(match));
+    } else {
+      motmSlot.innerHTML = '';
     }
     const idx = Math.min(state.scorecardInningsIdx, match.innings.length - 1);
     renderInningsTabs('scorecard-innings-tabs', match, idx, (i) => {
@@ -1863,7 +2186,7 @@
             ${inn.batters.map((b) => `
               <tr>
                 <td>
-                  <div class="sc-player-name">${escapeHtml(b.name)}${!b.isOut && !b.retiredHurt && (b.id === inn.strikerId || b.id === inn.nonStrikerId) && !inn.completed ? ' ★' : ''}</div>
+                  <div class="sc-player-name">${escapeHtml(b.name)}${!b.isOut && !b.retiredHurt && b.id === inn.strikerId && !inn.completed ? ' ★' : ''}</div>
                   <div class="sc-dismissal ${!b.isOut && !b.retiredHurt ? 'sc-notout' : ''}">${escapeHtml(b.isOut || b.retiredHurt ? b.dismissalText : str.notOut)}</div>
                 </td>
                 <td><strong>${b.runs}</strong></td>
@@ -1992,10 +2315,13 @@
           <span style="font-family:var(--font-num)">${inn.runs}/${inn.wickets} <small style="color:var(--text-muted)">(${formatOvers(inn.legalBalls)})</small></span>
         </div>
       `).join('');
+      const motm = getManOfTheMatch(m);
+      const motmHtml = motm ? `<div class="history-motm">🏆 ${str.motmLabel}: <strong>${escapeHtml(motm.player.name)}</strong> (${escapeHtml(formatMotmShort(motm.player))})</div>` : '';
       return `<div class="card history-card">
         <div class="history-date">${dateStr} • ${m.overs} ${str.overWord}</div>
         ${scoresHtml}
         <div class="history-result">${escapeHtml(m.resultText || '')}</div>
+        ${motmHtml}
         <div class="history-actions">
           <button type="button" class="btn-secondary btn-xs" data-view="${m.id}">${str.viewScore}</button>
           <button type="button" class="btn-outline btn-xs" data-share="${m.id}">${str.share}</button>

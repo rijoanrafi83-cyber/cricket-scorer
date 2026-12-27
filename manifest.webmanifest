@@ -1,18 +1,32 @@
 {
   "name": "ক্রিকেট স্কোরার — লাইভ স্কোর কাউন্টার",
   "short_name": "ক্রিকেট স্কোর",
-  "description": "মোবাইল ব্রাউজারের জন্য দ্রুত ও সম্পূর্ণ ক্রিকেট রান, উইকেট ও স্কোরকার্ড অ্যাপ",
+  "description": "মোবাইল ব্রাউজারের জন্য প্রিমিয়াম, দ্রুত ও সম্পূর্ণ ক্রিকেট রান, উইকেট, ম্যান অফ দ্য ম্যাচ ও স্কোরকার্ড অ্যাপ",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b5c38",
-  "theme_color": "#0b5c38",
+  "background_color": "#063722",
+  "theme_color": "#063722",
+  "categories": ["sports", "utilities"],
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
