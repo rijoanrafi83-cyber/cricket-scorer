@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b5c38" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ক্রিকেট স্কোরার</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="./icon.svg" alt="" class="brand-icon" />
+        <div class="brand-text">
+          <span id="app-title" class="brand-title">ক্রিকেট স্কোরার</span>
+          <span id="match-subtitle" class="brand-sub"></span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-lang" class="icon-pill" type="button" title="Language">EN</button>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="Theme">
+          <svg id="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button id="btn-menu" class="icon-btn" type="button" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="19" r="1.5" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content">
+      <!-- SETUP SCREEN -->
+      <section id="view-setup" class="view view-setup">
+        <div class="setup-hero">
+          <div class="setup-hero-badge" id="setup-badge">লাইভ ক্রিকেট স্কোরবোর্ড</div>
+          <h1 id="setup-heading">নতুন ম্যাচ শুরু করুন</h1>
+          <p id="setup-desc">টিম, ওভার ও খেলোয়াড় সংখ্যা দিয়ে সাথে সাথেই স্কোর গোনা শুরু করুন।</p>
+        </div>
+
+        <form id="setup-form" class="card setup-card">
+          <div class="grid-2">
+            <div class="field">
+              <label for="input-team-a" id="lbl-team-a">টিম ১ এর নাম</label>
+              <input id="input-team-a" type="text" placeholder="যেমন: টাইগার্স" maxlength="24" />
+            </div>
+            <div class="field">
+              <label for="input-team-b" id="lbl-team-b">টিম ২ এর নাম</label>
+              <input id="input-team-b" type="text" placeholder="যেমন: লায়ন্স" maxlength="24" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="lbl-overs">মোট ওভার (প্রতি ইনিংস)</label>
+            <div class="chip-row" id="overs-chips">
+              <button type="button" class="chip" data-overs="2">2</button>
+              <button type="button" class="chip" data-overs="5">5</button>
+              <button type="button" class="chip active" data-overs="6">6</button>
+              <button type="button" class="chip" data-overs="8">8</button>
+              <button type="button" class="chip" data-overs="10">10</button>
+              <button type="button" class="chip" data-overs="12">12</button>
+              <button type="button" class="chip" data-overs="20">20</button>
+              <button type="button" class="chip" data-overs="50">50</button>
+            </div>
+            <input id="input-overs" type="number" min="1" max="100" value="6" inputmode="numeric" class="mt-6" />
+          </div>
+
+          <div class="field">
+            <label id="lbl-players">প্রতি দলে খেলোয়াড়</label>
+            <div class="chip-row" id="players-chips">
+              <button type="button" class="chip" data-players="5">5</button>
+              <button type="button" class="chip" data-players="6">6</button>
+              <button type="button" class="chip" data-players="7">7</button>
+              <button type="button" class="chip" data-players="8">8</button>
+              <button type="button" class="chip" data-players="9">9</button>
+              <button type="button" class="chip" data-players="10">10</button>
+              <button type="button" class="chip active" data-players="11">11</button>
+            </div>
+            <input id="input-players" type="number" min="2" max="15" value="11" inputmode="numeric" class="mt-6" />
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label id="lbl-toss-winner">টস জিতেছে</label>
+              <div class="seg-control" id="toss-winner-seg">
+                <button type="button" class="seg active" data-val="0" id="seg-toss-a">টিম ১</button>
+                <button type="button" class="seg" data-val="1" id="seg-toss-b">টিম ২</button>
+              </div>
+            </div>
+            <div class="field">
+              <label id="lbl-toss-decision">সিদ্ধান্ত</label>
+              <div class="seg-control" id="toss-decision-seg">
+                <button type="button" class="seg active" data-val="bat" id="seg-bat">ব্যাট</button>
+                <button type="button" class="seg" data-val="bowl" id="seg-bowl">বল</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="advanced-rules">
+            <summary id="lbl-advanced">অতিরিক্ত নিয়ম ও ওপেনারদের নাম (ঐচ্ছিক)</summary>
+            <div class="advanced-body">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="input-striker" id="lbl-open-striker">স্ট্রাইকার ব্যাটার</label>
+                  <input id="input-striker" type="text" placeholder="ব্যাটার ১" maxlength="24" />
+                </div>
+                <div class="field">
+                  <label for="input-non-striker" id="lbl-open-nonstriker">নন-স্ট্রাইকার</label>
+                  <input id="input-non-striker" type="text" placeholder="ব্যাটার ২" maxlength="24" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="input-bowler" id="lbl-open-bowler">ওপেনিং বোলার</label>
+                <input id="input-bowler" type="text" placeholder="বোলার ১" maxlength="24" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="input-wide-run" id="lbl-wide-run">ওয়াইড রান</label>
+                  <input id="input-wide-run" type="number" min="0" max="4" value="1" inputmode="numeric" />
+                </div>
+                <div class="field">
+                  <label for="input-nb-run" id="lbl-nb-run">নো-বল রান</label>
+                  <input id="input-nb-run" type="number" min="0" max="4" value="1" inputmode="numeric" />
+                </div>
+              </div>
+              <label class="toggle-row">
+                <span id="lbl-free-hit">নো-বলে ফ্রি হিট চালু</span>
+                <input id="chk-free-hit" type="checkbox" checked />
+                <span class="switch"></span>
+              </label>
+              <label class="toggle-row">
+                <span id="lbl-last-man">লাস্ট ম্যান স্ট্যান্ডিং (একা ব্যাট)</span>
+                <input id="chk-last-man" type="checkbox" />
+                <span class="switch"></span>
+              </label>
+              <label class="toggle-row">
+                <span id="lbl-reball-extras">ওয়াইড/নো-বলে অতিরিক্ত বল</span>
+                <input id="chk-reball-extras" type="checkbox" checked />
+                <span class="switch"></span>
+              </label>
+            </div>
+          </details>
+
+          <button type="submit" class="btn-primary btn-lg" id="btn-start-match">ম্যাচ শুরু করুন</button>
+          <button type="button" class="btn-ghost btn-block hidden" id="btn-resume-match">চলমান ম্যাচে ফিরে যান</button>
+        </form>
+
+        <div id="setup-history-shortcut" class="card history-preview hidden">
+          <div class="row-between">
+            <strong id="lbl-recent-matches">আগের ম্যাচগুলো</strong>
+            <button type="button" class="link-btn" id="btn-view-all-history">সব দেখুন</button>
+          </div>
+          <div id="setup-history-list" class="mini-history-list"></div>
+        </div>
+      </section>
+
+      <!-- LIVE SCORING TAB -->
+      <section id="view-live" class="view view-live hidden">
+        <!-- Scoreboard Hero -->
+        <div class="score-hero">
+          <div class="score-hero-top">
+            <div class="batting-team-wrap">
+              <span class="live-dot" id="live-dot"></span>
+              <span id="live-team-name" class="batting-team-name">টিম ১</span>
+              <span id="live-innings-tag" class="innings-pill">১ম ইনিংস</span>
+              <span id="free-hit-badge" class="freehit-pill hidden">FREE HIT</span>
+            </div>
+            <span id="live-toss-info" class="hero-meta"></span>
+          </div>
+
+          <div class="score-hero-main">
+            <div class="score-big-wrap">
+              <span id="live-runs" class="score-runs">0</span>
+              <span class="score-slash">/</span>
+              <span id="live-wickets" class="score-wickets">0</span>
+            </div>
+            <div class="overs-wrap">
+              <div class="overs-main"><span id="live-overs">0.0</span> <span class="overs-total">/ <span id="live-max-overs">6</span></span></div>
+              <div class="rate-row">
+                <span>CRR <strong id="live-crr">0.00</strong></span>
+                <span id="rrr-wrap" class="hidden">RRR <strong id="live-rrr">0.00</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chase / Partnership Strip -->
+          <div id="target-banner" class="target-banner hidden"></div>
+          <div class="hero-footer">
+            <span id="live-partnership">জুটি: 0 (0)</span>
+            <span id="live-extras-mini">এক্সট্রা: 0</span>
+            <span id="live-proj">আনুমানিক: 0</span>
+          </div>
+        </div>
+
+        <!-- Match Over Banner inside Live View -->
+        <div id="match-result-banner" class="result-banner hidden">
+          <div id="match-result-text" class="result-title"></div>
+          <div class="result-actions">
+            <button type="button" class="btn-primary btn-sm" id="btn-result-scorecard">স্কোরকার্ড</button>
+            <button type="button" class="btn-secondary btn-sm" id="btn-result-share">শেয়ার</button>
+            <button type="button" class="btn-outline btn-sm" id="btn-result-rematch">নতুন ম্যাচ</button>
+          </div>
+        </div>
+
+        <!-- Batters Table Card -->
+        <div class="card compact-card batters-card">
+          <div class="card-head-row">
+            <span class="col-name" id="th-batter">ব্যাটার</span>
+            <span class="col-stat">R(B)</span>
+            <span class="col-stat-sm">4s</span>
+            <span class="col-stat-sm">6s</span>
+            <span class="col-stat-sr">SR</span>
+          </div>
+          <div id="live-batters-rows"></div>
+        </div>
+
+        <!-- Bowler Strip Card -->
+        <div class="card compact-card bowler-card">
+          <div class="bowler-row">
+            <button type="button" class="bowler-name-btn" id="btn-edit-bowler">
+              <span class="ball-dot"></span>
+              <span id="live-bowler-name">বোলার ১</span>
+              <span class="edit-hint">✎</span>
+            </button>
+            <div class="bowler-stats">
+              <span id="live-bowler-figures" class="bowler-fig">0.0-0-0-0</span>
+              <span class="bowler-econ">EC <strong id="live-bowler-econ">0.00</strong></span>
+            </div>
+            <button type="button" class="chip-action" id="btn-change-bowler">বদল</button>
+          </div>
+        </div>
+
+        <!-- Current Over Ball-by-Ball Strip -->
+        <div class="card compact-card over-strip-card">
+          <div class="over-strip-head">
+            <span id="lbl-this-over">এই ওভার</span>
+            <span id="this-over-runs" class="over-runs-badge">0 রান</span>
+          </div>
+          <div id="this-over-balls" class="ball-track">
+            <span class="empty-over-hint" id="empty-over-hint">প্রথম বলের অপেক্ষায়...</span>
+          </div>
+        </div>
+
+        <!-- Scoring Pad -->
+        <div class="scoring-pad" id="scoring-pad">
+          <div class="pad-row pad-runs">
+            <button type="button" class="pad-btn btn-dot" data-run="0">0</button>
+            <button type="button" class="pad-btn btn-run" data-run="1">1</button>
+            <button type="button" class="pad-btn btn-run" data-run="2">2</button>
+            <button type="button" class="pad-btn btn-run" data-run="3">3</button>
+            <button type="button" class="pad-btn btn-four" data-run="4">4</button>
+            <button type="button" class="pad-btn btn-six" data-run="6">6</button>
+          </div>
+          <div class="pad-row pad-extras">
+            <button type="button" class="pad-btn btn-extra" data-action="wide">
+              <span class="main-lbl">WD</span>
+              <span class="sub-lbl" id="lbl-pad-wd">ওয়াইড</span>
+            </button>
+            <button type="button" class="pad-btn btn-extra" data-action="noball">
+              <span class="main-lbl">NB</span>
+              <span class="sub-lbl" id="lbl-pad-nb">নো-বল</span>
+            </button>
+            <button type="button" class="pad-btn btn-extra" data-action="bye">
+              <span class="main-lbl">B</span>
+              <span class="sub-lbl" id="lbl-pad-b">বাই</span>
+            </button>
+            <button type="button" class="pad-btn btn-extra" data-action="legbye">
+              <span class="main-lbl">LB</span>
+              <span class="sub-lbl" id="lbl-pad-lb">লেগ বাই</span>
+            </button>
+            <button type="button" class="pad-btn btn-custom" data-action="custom">
+              <span class="main-lbl">+</span>
+              <span class="sub-lbl" id="lbl-pad-plus">৫/অন্য</span>
+            </button>
+          </div>
+          <div class="pad-row pad-actions">
+            <button type="button" class="pad-btn btn-wicket" data-action="wicket">
+              <span class="main-lbl">OUT</span>
+              <span class="sub-lbl" id="lbl-pad-out">উইকেট</span>
+            </button>
+            <button type="button" class="pad-btn btn-util" data-action="undo" id="btn-undo">
+              <span class="main-lbl">↶</span>
+              <span class="sub-lbl" id="lbl-pad-undo">আনডু</span>
+            </button>
+            <button type="button" class="pad-btn btn-util" data-action="swap">
+              <span class="main-lbl">⇄</span>
+              <span class="sub-lbl" id="lbl-pad-swap">স্ট্রাইক</span>
+            </button>
+            <button type="button" class="pad-btn btn-util" data-action="retire">
+              <span class="main-lbl">⇅</span>
+              <span class="sub-lbl" id="lbl-pad-retire">রিটায়ার</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCORECARD TAB -->
+      <section id="view-scorecard" class="view view-scorecard hidden">
+        <div class="seg-control mb-10" id="scorecard-innings-tabs"></div>
+        <div id="scorecard-content"></div>
+        <div class="card action-card-row">
+          <button type="button" class="btn-primary btn-sm" id="btn-share-scorecard">স্কোর শেয়ার / কপি</button>
+          <button type="button" class="btn-secondary btn-sm" id="btn-declare-innings">ইনিংস শেষ করুন</button>
+        </div>
+      </section>
+
+      <!-- OVERS LOG TAB -->
+      <section id="view-overs" class="view view-overs hidden">
+        <div class="seg-control mb-10" id="overs-innings-tabs"></div>
+        <div id="manhattan-chart" class="card chart-card hidden">
+          <div class="row-between mb-6">
+            <strong id="lbl-manhattan">ওভার প্রতি রান</strong>
+            <span class="chart-legend" id="lbl-wicket-dot">● উইকেট</span>
+          </div>
+          <div id="manhattan-bars" class="bar-chart"></div>
+        </div>
+        <div id="overs-list"></div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="view-history" class="view view-history hidden">
+        <div class="row-between mb-10">
+          <h2 class="section-heading" id="lbl-history-heading">ম্যাচের ইতিহাস</h2>
+          <button type="button" class="btn-outline btn-xs" id="btn-new-from-history">+ নতুন ম্যাচ</button>
+        </div>
+        <div id="history-list"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Primary">
+      <button type="button" class="nav-btn active" data-tab="live">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9.5c2.2 2 2.2 3 0 5M15 9.5c-2.2 2-2.2 3 0 5"/></svg>
+        <span id="nav-live">লাইভ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="scorecard">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        <span id="nav-scorecard">স্কোরকার্ড</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="overs">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17h4v-7H3zM10 17h4V7h-4zM17 17h4v-11h-4z"/></svg>
+        <span id="nav-overs">ওভার লগ</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="history">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+        <span id="nav-history">ইতিহাস</span>
+      </button>
+    </nav>
+
+    <!-- Reusable Modal / Bottom Sheet -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-sheet" id="modal-sheet">
+        <div class="modal-head">
+          <h3 id="modal-title"></h3>
+          <button type="button" class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
