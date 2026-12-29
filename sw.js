@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cricket-scorer-v4';
+const CACHE_NAME = 'cricket-scorer-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
