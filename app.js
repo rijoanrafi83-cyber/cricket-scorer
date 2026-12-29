@@ -4,7 +4,8 @@
   const STORAGE_KEY = 'cricket_scorer_state_v1';
   const HISTORY_KEY = 'cricket_scorer_history_v1';
   const PREFS_KEY = 'cricket_scorer_prefs_v1';
-  const MAX_UNDO = 40;
+  const SCHEMA_VERSION = 2;
+  const MAX_UNDO = 60;
 
   // --- Localization ---
   const I18N = {
@@ -169,7 +170,40 @@
       motmCatches: 'ক্যাচ',
       motmRunOuts: 'রান আউট',
       motmStumpings: 'স্টাম্পিং',
-      motmTieNote: 'টাই ম্যাচ — সেরা ইমপ্যাক্ট'
+      motmTieNote: 'টাই ম্যাচ — সেরা ইমপ্যাক্ট',
+      runOutOnly: 'রান আউট',
+      nbRuleNote: 'নো-বলে শুধু রান আউট / অবস্ট্রাক্টিং হয় (বোলার উইকেট পান না)।',
+      wideRuleNote: 'ওয়াইড বলে স্টাম্পড, রান আউট বা হিট উইকেট হতে পারে।',
+      returningBatter: 'ফিরে আসছেন (রিটায়ার্ড হার্ট)',
+      quickFielder: 'দ্রুত বাছাই:',
+      lastOverTag: 'আগের ওভার',
+      ballBye: 'বাই',
+      nbRunKindLbl: 'রানের ধরন',
+      nbBatShort: 'ব্যাট',
+      nbByeShort: 'বাই',
+      dotPct: 'ডট বল',
+      boundaryRuns: 'বাউন্ডারি রান',
+      lastTwoOvers: 'শেষ ২ ওভার',
+      parAhead: (t, ov, r, w, diff) => `${ov} ওভারে ${t} ছিল ${r}/${w} • <span class="ahead">+${diff} এগিয়ে</span>`,
+      parBehind: (t, ov, r, w, diff) => `${ov} ওভারে ${t} ছিল ${r}/${w} • <span class="behind">${diff} পিছিয়ে</span>`,
+      parLevel: (t, ov, r, w) => `${ov} ওভারে ${t} ছিল ${r}/${w} • <span class="level">সমান</span>`,
+      menuWakeLock: 'স্ক্রিন জাগিয়ে রাখুন (মাঠে)',
+      menuRevisedTarget: 'টার্গেট / ওভার সংশোধন (বৃষ্টি/DLS)',
+      menuExportBackup: 'ব্যাকআপ এক্সপোর্ট',
+      menuImportBackup: 'ব্যাকআপ ইম্পোর্ট',
+      revisedTitle: 'টার্গেট ও ওভার সংশোধন',
+      revisedTargetLbl: 'নতুন টার্গেট রান',
+      revisedOversLbl: 'মোট ওভার (২য় ইনিংস)',
+      revisedSaved: 'নতুন টার্গেট ও ওভার আপডেট হয়েছে',
+      backupExported: 'ব্যাকআপ ফাইল ডাউনলোড হয়েছে',
+      backupImported: (n) => `ব্যাকআপ রিস্টোর হয়েছে (${n}টি ম্যাচ)`,
+      backupInvalid: 'ব্যাকআপ ফাইলটি সঠিক নয়',
+      wakeOn: 'স্ক্রিন লক বন্ধ থাকবে',
+      wakeOff: 'স্ক্রিন লক স্বাভাবিক',
+      wakeUnsupported: 'এই ব্রাউজারে Wake Lock সাপোর্ট করে না',
+      updateAvailable: 'নতুন আপডেট প্রস্তুত — রিফ্রেশ করুন',
+      undoLastBallBtn: '↶ শেষ বল আনডু',
+      storageFullWarn: 'স্টোরেজ প্রায় পূর্ণ — ব্যাকআপ নিয়ে পুরোনো ম্যাচ মুছুন'
     },
     en: {
       appTitle: 'Cricket Scorer',
@@ -332,7 +366,40 @@
       motmCatches: 'ct',
       motmRunOuts: 'ro',
       motmStumpings: 'st',
-      motmTieNote: 'Tied Match — Top Impact'
+      motmTieNote: 'Tied Match — Top Impact',
+      runOutOnly: 'Run Out',
+      nbRuleNote: 'On a No-Ball only Run Out / Obstructing applies (no bowler wicket).',
+      wideRuleNote: 'On a Wide only Stumped, Run Out, or Hit Wicket applies.',
+      returningBatter: 'Return (Retired Hurt)',
+      quickFielder: 'Quick pick:',
+      lastOverTag: 'Last ov',
+      ballBye: 'Bye',
+      nbRunKindLbl: 'Run kind',
+      nbBatShort: 'Bat',
+      nbByeShort: 'Bye',
+      dotPct: 'Dot %',
+      boundaryRuns: 'Boundary Runs',
+      lastTwoOvers: 'Last 2 Ov',
+      parAhead: (t, ov, r, w, diff) => `At ${ov} ov, ${t} were ${r}/${w} • <span class="ahead">+${diff} ahead</span>`,
+      parBehind: (t, ov, r, w, diff) => `At ${ov} ov, ${t} were ${r}/${w} • <span class="behind">${diff} behind</span>`,
+      parLevel: (t, ov, r, w) => `At ${ov} ov, ${t} were ${r}/${w} • <span class="level">Level</span>`,
+      menuWakeLock: 'Keep Screen Awake (Outdoor)',
+      menuRevisedTarget: 'Revised Target / Overs (Rain/DLS)',
+      menuExportBackup: 'Export Backup',
+      menuImportBackup: 'Import Backup',
+      revisedTitle: 'Revise Target & Overs',
+      revisedTargetLbl: 'New Target Runs',
+      revisedOversLbl: 'Total Overs (2nd Inn)',
+      revisedSaved: 'Revised target & overs updated',
+      backupExported: 'Backup file downloaded',
+      backupImported: (n) => `Backup restored (${n} matches)`,
+      backupInvalid: 'Invalid backup file',
+      wakeOn: 'Screen will stay awake',
+      wakeOff: 'Normal screen timeout restored',
+      wakeUnsupported: 'Wake Lock not supported on this browser',
+      updateAvailable: 'Update ready — refresh to apply',
+      undoLastBallBtn: '↶ Undo Last Ball',
+      storageFullWarn: 'Storage almost full — export backup & clear old matches'
     }
   };
 
@@ -341,7 +408,8 @@
     lang: 'bn',
     theme: 'light',
     haptic: true,
-    sound: false
+    sound: false,
+    wakeLock: false
   };
 
   let state = {
@@ -355,6 +423,8 @@
 
   let historyList = [];
   let toastTimer = null;
+  let pendingBowlerTimer = null;
+  let wakeLockSentinel = null;
   let audioCtx = null;
 
   // --- Helpers ---
@@ -435,6 +505,199 @@
     }
   }
 
+  function cancelPendingBowlerPrompt() {
+    if (pendingBowlerTimer) {
+      clearTimeout(pendingBowlerTimer);
+      pendingBowlerTimer = null;
+    }
+  }
+
+  async function syncWakeLock() {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      if (prefs.wakeLock && document.visibilityState === 'visible') {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } else if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (_) {
+      wakeLockSentinel = null;
+    }
+  }
+
+  function normalizeMatch(m) {
+    if (!m || typeof m !== 'object' || !Array.isArray(m.teams) || !Array.isArray(m.innings)) return null;
+    m.schemaVersion = SCHEMA_VERSION;
+    m.teams = [String(m.teams[0] || t().defaultTeamA), String(m.teams[1] || t().defaultTeamB)];
+    m.overs = Math.max(1, Math.min(100, Number(m.overs) || 6));
+    m.playersPerSide = Math.max(2, Math.min(15, Number(m.playersPerSide) || 11));
+    m.rules = {
+      wideRuns: 1,
+      noBallRuns: 1,
+      freeHit: true,
+      lastManStanding: false,
+      reballExtras: true,
+      ...(m.rules || {})
+    };
+    m.innings.forEach((inn, idx) => {
+      inn.runs = Number(inn.runs) || 0;
+      inn.wickets = Number(inn.wickets) || 0;
+      inn.legalBalls = Number(inn.legalBalls) || 0;
+      inn.maxOvers = Math.max(1, Number(inn.maxOvers) || m.overs);
+      inn.extras = { wd: 0, nb: 0, b: 0, lb: 0, ...(inn.extras || {}) };
+      inn.batters = Array.isArray(inn.batters) ? inn.batters : [];
+      inn.bowlers = Array.isArray(inn.bowlers) ? inn.bowlers : [];
+      inn.fow = Array.isArray(inn.fow) ? inn.fow : [];
+      inn.overs = Array.isArray(inn.overs) ? inn.overs : [];
+      inn.partnership = inn.partnership || { runs: 0, balls: 0 };
+      if (!inn.currentOver) {
+        inn.currentOver = { num: inn.overs.length + 1, bowlerId: inn.bowlerId || null, bowlerName: '', balls: [], runs: 0, bowlerRuns: 0, wickets: 0, legalBalls: 0 };
+      }
+      if (typeof inn.completed !== 'boolean') inn.completed = idx < m.currentInningsIdx || m.status === 'completed';
+    });
+    if (typeof m.currentInningsIdx !== 'number' || m.currentInningsIdx < 0 || m.currentInningsIdx >= m.innings.length) {
+      m.currentInningsIdx = Math.max(0, m.innings.length - 1);
+    }
+    return m;
+  }
+
+  function getMatchResultText(match) {
+    if (!match) return '';
+    const str = t();
+    if (match.result && match.result.type) {
+      if (match.result.type === 'win_wkts') return str.wonByWkts(match.teams[match.result.winnerIdx] || '', match.result.margin);
+      if (match.result.type === 'win_runs') return str.wonByRuns(match.teams[match.result.winnerIdx] || '', match.result.margin);
+      if (match.result.type === 'tie') return str.matchTied;
+    }
+    return match.resultText || '';
+  }
+
+  function computeInningsAnalytics(inn) {
+    const allBalls = [];
+    (inn.overs || []).forEach((ov) => (ov.balls || []).forEach((b) => allBalls.push(b)));
+    if (inn.currentOver && Array.isArray(inn.currentOver.balls)) {
+      inn.currentOver.balls.forEach((b) => allBalls.push(b));
+    }
+    const legalBallsList = allBalls.filter((b) => b.type !== 'wide' && b.type !== 'noball');
+    const dotCount = legalBallsList.filter((b) => (b.runs || 0) === 0 && !b.wicket).length;
+    const dotPct = legalBallsList.length ? Math.round((dotCount / legalBallsList.length) * 100) : 0;
+
+    let fours = 0;
+    let sixes = 0;
+    (inn.batters || []).forEach((b) => { fours += b.fours || 0; sixes += b.sixes || 0; });
+    const boundaryRuns = fours * 4 + sixes * 6;
+
+    const allOvers = [...(inn.overs || [])];
+    if (inn.currentOver && inn.currentOver.balls.length > 0) allOvers.push(inn.currentOver);
+    const lastTwo = allOvers.slice(-2);
+    const last2Runs = lastTwo.reduce((s, o) => s + (o.runs || 0), 0);
+    const last2Wkts = lastTwo.reduce((s, o) => s + (o.wickets || 0), 0);
+
+    return { dotPct, boundaryRuns, fours, sixes, last2Runs, last2Wkts, hasOvers: allOvers.length > 0 };
+  }
+
+  function getScoreAtBall(inn, targetLegalBalls) {
+    let balls = 0;
+    let runs = 0;
+    let wickets = 0;
+    const allOvers = [...(inn.overs || [])];
+    if (inn.currentOver && inn.currentOver.balls.length > 0) allOvers.push(inn.currentOver);
+    for (const ov of allOvers) {
+      for (const bl of (ov.balls || [])) {
+        const isIllegal = bl.type === 'wide' || bl.type === 'noball';
+        runs += bl.runs || 0;
+        if (bl.wicket) wickets += 1;
+        if (!isIllegal) balls += 1;
+        if (balls >= targetLegalBalls) return { runs, wickets, exact: true };
+      }
+    }
+    return { runs, wickets, exact: false };
+  }
+
+  function getFielderSuggestions(match, inn) {
+    const names = new Set();
+    (inn.bowlers || []).forEach((b) => { if (b.name) names.add(b.name); });
+    // Include batters from the bowling team in their previous innings (if any)
+    (match.innings || []).forEach((otherInn) => {
+      if (otherInn.battingTeamIdx === inn.bowlingTeamIdx) {
+        (otherInn.batters || []).forEach((b) => { if (b.name) names.add(b.name); });
+      }
+    });
+    return [...names].slice(0, 12);
+  }
+
+  function getReturningBatters(inn) {
+    return (inn.batters || []).filter((b) => b.retiredHurt && !b.isOut && b.id !== inn.strikerId && b.id !== inn.nonStrikerId);
+  }
+
+  function exportBackup() {
+    const payload = {
+      app: 'cricket-scorer',
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      prefs,
+      activeMatch: state.match,
+      history: historyList
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `cricket-scorer-backup-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(t().backupExported);
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        if (!data || data.app !== 'cricket-scorer') {
+          showToast(t().backupInvalid);
+          return;
+        }
+        const importedHistory = Array.isArray(data.history)
+          ? data.history.map(normalizeMatch).filter(Boolean)
+          : [];
+        const existingIds = new Set(historyList.map((m) => m.id));
+        let added = 0;
+        importedHistory.forEach((m) => {
+          if (!existingIds.has(m.id)) {
+            historyList.push(m);
+            existingIds.add(m.id);
+            added += 1;
+          }
+        });
+        historyList.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        saveHistory();
+        if (data.activeMatch && !state.match) {
+          state.match = normalizeMatch(data.activeMatch);
+          if (state.match) {
+            state.activeTab = 'live';
+            saveState();
+          }
+        }
+        render();
+        showToast(t().backupImported(added || importedHistory.length));
+      } catch (_) {
+        showToast(t().backupInvalid);
+      }
+    };
+    reader.readAsText(file);
+  }
+
   // --- Persistence ---
   function loadStorage() {
     try {
@@ -442,12 +705,14 @@
       if (savedPrefs) prefs = { ...prefs, ...savedPrefs };
     } catch (_) {}
     try {
-      historyList = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') || [];
+      const rawHist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]') || [];
+      historyList = Array.isArray(rawHist) ? rawHist.map(normalizeMatch).filter(Boolean) : [];
     } catch (_) { historyList = []; }
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved && saved.match) {
-        state.match = saved.match;
+      const m = saved && saved.match ? normalizeMatch(saved.match) : null;
+      if (m) {
+        state.match = m;
         state.undoStack = Array.isArray(saved.undoStack) ? saved.undoStack : [];
         state.scorecardInningsIdx = state.match.currentInningsIdx || 0;
         state.oversInningsIdx = state.match.currentInningsIdx || 0;
@@ -463,10 +728,13 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
         match: state.match,
-        undoStack: state.undoStack.slice(-20)
+        undoStack: state.undoStack.slice(-25)
       }));
-    } catch (_) {}
+    } catch (_) {
+      showToast(t().storageFullWarn);
+    }
   }
 
   function savePrefs() {
@@ -742,20 +1010,28 @@
       outBatter.isOut = true;
       outBatter.retiredHurt = false;
       outBatter.dismissalText = formatDismissal(wicket, bowler.name);
-      outBatter.dismissal = { kind: wicket.kind, fielder: (wicket.fielder || '').trim() };
-      if (wicket.kind !== 'runout' && wicket.kind !== 'other') {
+      outBatter.dismissal = { kind: wicket.kind, fielder: (wicket.fielder || '').trim(), bowlerId: bowler.id };
+      // MCC Laws: no bowler-credited wicket on No-Ball, Run Out, or Other;
+      // on Wide, only Stumped & Hit Wicket credit the bowler.
+      const bowlerCredits =
+        wicket.kind !== 'runout' &&
+        wicket.kind !== 'other' &&
+        type !== 'noball' &&
+        (type !== 'wide' || wicket.kind === 'stumped' || wicket.kind === 'hitwicket');
+      if (bowlerCredits) {
         bowler.wickets += 1;
       }
       inn.fow.push({
         wicketNum: inn.wickets,
         runs: inn.runs,
         over: formatOvers(inn.legalBalls),
+        batterId: outBatter.id,
         batterName: outBatter.name
       });
       inn.partnership = { runs: 0, balls: 0 };
 
       if (type === 'wide') label = extraRuns > 0 ? `W+${extraRuns}WD` : 'W+WD';
-      else if (type === 'noball') label = batRuns > 0 ? `W+${batRuns}NB` : 'W+NB';
+      else if (type === 'noball') label = (batRuns + extraRuns) > 0 ? `W+${batRuns + extraRuns}NB` : 'W+NB';
       else if (totalBallRuns > 0) label = `W+${totalBallRuns}`;
       else label = 'W';
       cssClass = 'ball-wicket';
@@ -769,8 +1045,20 @@
         inn.strikerId = survivorId;
         inn.nonStrikerId = null;
       } else {
-        const nextBat = createBatter(wicket.newBatterName || `${t().batterPrefix} ${inn.batters.length + 1}`);
-        inn.batters.push(nextBat);
+        let nextBat = null;
+        if (wicket.returningBatterId) {
+          const ret = findBatter(inn, wicket.returningBatterId);
+          if (ret && ret.retiredHurt && !ret.isOut) {
+            ret.retiredHurt = false;
+            ret.dismissalText = '';
+            ret.dismissal = null;
+            nextBat = ret;
+          }
+        }
+        if (!nextBat) {
+          nextBat = createBatter(wicket.newBatterName || `${t().batterPrefix} ${inn.batters.length + 1}`);
+          inn.batters.push(nextBat);
+        }
         if (outBatter.id === inn.strikerId) {
           inn.strikerId = nextBat.id;
         } else {
@@ -841,12 +1129,19 @@
     }
 
     if (inningsOver) {
+      cancelPendingBowlerPrompt();
       completeCurrentInnings();
     } else {
       saveState();
       render();
       if (promptNextBowler) {
-        setTimeout(() => openBowlerModal(true), 180);
+        cancelPendingBowlerPrompt();
+        pendingBowlerTimer = setTimeout(() => {
+          pendingBowlerTimer = null;
+          if (state.match && state.match.status === 'live' && state.activeTab === 'live') {
+            openBowlerModal(true);
+          }
+        }, 180);
       }
     }
   }
@@ -902,10 +1197,14 @@
 
       if (innB.runs > innA.runs) {
         const wLeft = Math.max(1, maxWktsB - innB.wickets);
+        match.result = { type: 'win_wkts', winnerIdx: innB.battingTeamIdx, margin: wLeft };
         match.resultText = t().wonByWkts(teamB, wLeft);
       } else if (innA.runs > innB.runs) {
-        match.resultText = t().wonByRuns(teamA, innA.runs - innB.runs);
+        const margin = innA.runs - innB.runs;
+        match.result = { type: 'win_runs', winnerIdx: innA.battingTeamIdx, margin };
+        match.resultText = t().wonByRuns(teamA, margin);
       } else {
+        match.result = { type: 'tie', winnerIdx: null, margin: 0 };
         match.resultText = t().matchTied;
       }
       match.status = 'completed';
@@ -925,6 +1224,7 @@
   }
 
   function undoLastAction() {
+    cancelPendingBowlerPrompt();
     if (!state.undoStack.length) {
       showToast(t().nothingToUndo);
       return;
@@ -1193,7 +1493,8 @@
     lines.push(`🏏 ${match.teams[0]} vs ${match.teams[1]} (${match.overs} ov)`);
     match.innings.forEach((inn, idx) => {
       const tag = inn.isSuperOver ? 'Super Over' : (idx === 0 ? '1st Inn' : '2nd Inn');
-      lines.push(`\n${tag} — ${match.teams[inn.battingTeamIdx]}: ${inn.runs}/${inn.wickets} (${formatOvers(inn.legalBalls)} ov)`);
+      const totalExtras = (inn.extras.wd || 0) + (inn.extras.nb || 0) + (inn.extras.b || 0) + (inn.extras.lb || 0);
+      lines.push(`\n${tag} — ${match.teams[inn.battingTeamIdx]}: ${inn.runs}/${inn.wickets} (${formatOvers(inn.legalBalls)} ov, Ext ${totalExtras})`);
       const topBat = [...inn.batters].sort((a, b) => b.runs - a.runs).slice(0, 3);
       topBat.forEach((b) => {
         if (b.balls > 0 || b.runs > 0) {
@@ -1210,7 +1511,8 @@
         });
       }
     });
-    if (match.resultText) lines.push(`\n${match.resultText}`);
+    const resTxt = getMatchResultText(match);
+    if (resTxt) lines.push(`\n${resTxt}`);
     const motm = getManOfTheMatch(match);
     if (motm) {
       const p = motm.player;
@@ -1357,16 +1659,41 @@
     const isFreeHit = inn.freeHit;
     const willBeAllOut = inn.wickets + 1 >= getMaxWickets(match, inn);
     const willBeLastMan = match.rules.lastManStanding && !inn.isSuperOver && inn.wickets + 1 === match.playersPerSide - 1;
+    const returningList = getReturningBatters(inn);
+    const fielderSuggestions = getFielderSuggestions(match, inn);
 
     let selectedKind = isFreeHit ? 'runout' : 'bowled';
     let selectedOutId = striker.id;
     let selectedBallType = 'normal';
+    let selectedNbKind = 'bat';
     let selectedRuns = 0;
+    let selectedReturningId = null;
 
     const kinds = ['bowled', 'caught', 'runout', 'lbw', 'stumped', 'hitwicket', 'other'];
 
+    const isKindAllowed = (k) => {
+      if (isFreeHit || selectedBallType === 'noball') return k === 'runout' || k === 'other';
+      if (selectedBallType === 'wide') return k === 'stumped' || k === 'runout' || k === 'hitwicket' || k === 'other';
+      return true;
+    };
+
     openModal(str.wicketTitle, `
-      ${isFreeHit ? `<div class="result-banner" style="padding:7px 10px;font-size:12.5px;margin:0">${str.freeHitWarn}</div>` : ''}
+      <div id="wkt-law-banner" class="result-banner ${isFreeHit ? '' : 'hidden'}" style="padding:7px 10px;font-size:12px;margin:0">${isFreeHit ? str.freeHitWarn : ''}</div>
+      <div class="field">
+        <label>${str.ballType}</label>
+        <div class="seg-control" id="wkt-ball-type">
+          <button type="button" class="seg active" data-bt="normal">${str.ballLegal}</button>
+          <button type="button" class="seg" data-bt="wide">${str.ballWide}</button>
+          <button type="button" class="seg" data-bt="noball">${str.ballNoBall}</button>
+        </div>
+      </div>
+      <div class="field hidden" id="wkt-nb-kind-wrap">
+        <label>${str.nbRunKindLbl}</label>
+        <div class="seg-control" id="wkt-nb-kind">
+          <button type="button" class="seg active" data-nbk="bat">${str.nbBatShort}</button>
+          <button type="button" class="seg" data-nbk="bye">${str.nbByeShort}</button>
+        </div>
+      </div>
       <div class="field">
         <label>${str.dismissalType}</label>
         <div class="option-grid" id="wkt-kinds">
@@ -1382,14 +1709,6 @@
         </div>
       </div>` : ''}
       <div class="field">
-        <label>${str.ballType}</label>
-        <div class="seg-control" id="wkt-ball-type">
-          <button type="button" class="seg active" data-bt="normal">${str.ballLegal}</button>
-          <button type="button" class="seg" data-bt="wide">${str.ballWide}</button>
-          <button type="button" class="seg" data-bt="noball">${str.ballNoBall}</button>
-        </div>
-      </div>
-      <div class="field">
         <label>${str.runsCompleted}</label>
         <div class="chip-row" id="wkt-runs">
           ${[0, 1, 2, 3].map((r) => `<button type="button" class="chip ${r === 0 ? 'active' : ''}" data-r="${r}">${r}</button>`).join('')}
@@ -1398,6 +1717,10 @@
       <div class="field">
         <label>${str.fielderOpt}</label>
         <input id="wkt-fielder" type="text" placeholder="${str.fielderOpt}" maxlength="24" />
+        ${fielderSuggestions.length ? `
+          <div class="quick-pick-row" id="wkt-fielder-chips">
+            ${fielderSuggestions.map((name) => `<button type="button" class="quick-chip" data-fname="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('')}
+          </div>` : ''}
       </div>
       ${willBeAllOut
         ? `<div class="over-log-meta" style="color:var(--wicket);font-weight:700">${str.inningsAllOutNotice}</div>`
@@ -1406,14 +1729,46 @@
         : `<div class="field">
             <label>${str.newBatterName}</label>
             <input id="wkt-new-batter" type="text" placeholder="${str.batterPrefix} ${inn.batters.length + 1}" maxlength="24" />
+            ${returningList.length ? `
+              <div class="field-hint">${str.returningBatter}:</div>
+              <div class="quick-pick-row" id="wkt-ret-chips">
+                ${returningList.map((rb) => `<button type="button" class="quick-chip returning" data-rid="${rb.id}" data-rname="${escapeHtml(rb.name)}">↩ ${escapeHtml(rb.name)} (${rb.runs}*)</button>`).join('')}
+              </div>` : ''}
           </div>`}
       <button type="button" class="btn-danger" id="btn-wkt-confirm">${str.confirm} ${str.padOut}</button>
     `, (body) => {
+      const syncLaws = () => {
+        const banner = body.querySelector('#wkt-law-banner');
+        if (isFreeHit) {
+          banner.classList.remove('hidden');
+          banner.textContent = str.freeHitWarn;
+        } else if (selectedBallType === 'noball') {
+          banner.classList.remove('hidden');
+          banner.textContent = str.nbRuleNote;
+        } else if (selectedBallType === 'wide') {
+          banner.classList.remove('hidden');
+          banner.textContent = str.wideRuleNote;
+        } else {
+          banner.classList.add('hidden');
+        }
+        body.querySelector('#wkt-nb-kind-wrap').classList.toggle('hidden', selectedBallType !== 'noball');
+
+        if (!isKindAllowed(selectedKind)) {
+          selectedKind = 'runout';
+        }
+        body.querySelectorAll('#wkt-kinds .opt-btn').forEach((btn) => {
+          const allowed = isKindAllowed(btn.dataset.kind);
+          btn.classList.toggle('disabled-law', !allowed);
+          btn.classList.toggle('selected', btn.dataset.kind === selectedKind);
+        });
+      };
+      syncLaws();
+
       body.querySelectorAll('#wkt-kinds .opt-btn').forEach((b) => {
         b.onclick = () => {
-          body.querySelectorAll('#wkt-kinds .opt-btn').forEach((x) => x.classList.remove('selected'));
-          b.classList.add('selected');
+          if (!isKindAllowed(b.dataset.kind)) return;
           selectedKind = b.dataset.kind;
+          syncLaws();
         };
       });
       body.querySelectorAll('#wkt-who .opt-btn').forEach((b) => {
@@ -1428,6 +1783,14 @@
           body.querySelectorAll('#wkt-ball-type .seg').forEach((x) => x.classList.remove('active'));
           s.classList.add('active');
           selectedBallType = s.dataset.bt;
+          syncLaws();
+        };
+      });
+      body.querySelectorAll('#wkt-nb-kind .seg').forEach((s) => {
+        s.onclick = () => {
+          body.querySelectorAll('#wkt-nb-kind .seg').forEach((x) => x.classList.remove('active'));
+          s.classList.add('active');
+          selectedNbKind = s.dataset.nbk;
         };
       });
       body.querySelectorAll('#wkt-runs .chip').forEach((c) => {
@@ -1437,19 +1800,36 @@
           selectedRuns = Number(c.dataset.r);
         };
       });
+      body.querySelectorAll('#wkt-fielder-chips .quick-chip').forEach((c) => {
+        c.onclick = () => {
+          body.querySelector('#wkt-fielder').value = c.dataset.fname;
+        };
+      });
+      body.querySelectorAll('#wkt-ret-chips .quick-chip').forEach((c) => {
+        c.onclick = () => {
+          selectedReturningId = c.dataset.rid;
+          const inp = body.querySelector('#wkt-new-batter');
+          if (inp) inp.value = c.dataset.rname;
+        };
+      });
+      body.querySelector('#wkt-new-batter')?.addEventListener('input', () => {
+        selectedReturningId = null;
+      });
       body.querySelector('#btn-wkt-confirm').onclick = () => {
         const fielder = body.querySelector('#wkt-fielder')?.value.trim() || '';
         const newBatterName = body.querySelector('#wkt-new-batter')?.value.trim() || `${str.batterPrefix} ${inn.batters.length + 1}`;
         closeModal();
         const opts = {
           type: selectedBallType,
-          batRuns: selectedBallType === 'normal' || selectedBallType === 'noball' ? selectedRuns : 0,
-          extraRuns: selectedBallType === 'wide' ? selectedRuns : 0,
+          nbKind: selectedNbKind,
+          batRuns: selectedBallType === 'normal' || (selectedBallType === 'noball' && selectedNbKind === 'bat') ? selectedRuns : 0,
+          extraRuns: selectedBallType === 'wide' || (selectedBallType === 'noball' && selectedNbKind === 'bye') ? selectedRuns : 0,
           wicket: {
             kind: selectedKind,
             outBatterId: selectedOutId,
             fielder,
-            newBatterName
+            newBatterName,
+            returningBatterId: selectedReturningId
           }
         };
         recordDelivery(opts);
@@ -1476,7 +1856,7 @@
           <div class="option-grid-2">
             ${inn.bowlers.map((bw) => `
               <button type="button" class="opt-btn" data-id="${bw.id}">
-                ${escapeHtml(bw.name)}<br>
+                ${escapeHtml(bw.name)}${bw.id === inn.lastOverBowlerId ? `<span class="bowler-last-tag">${str.lastOverTag}</span>` : ''}<br>
                 <small style="font-weight:600;opacity:0.78">${formatOvers(bw.legalBalls)}-${bw.runs}-${bw.wickets}</small>
               </button>
             `).join('')}
@@ -1542,12 +1922,22 @@
         const val = inp.value.trim();
         if (val) {
           entity.name = val;
-          if (type === 'bowler' && inn.currentOver.bowlerId === entity.id) {
-            inn.currentOver.bowlerName = val;
+          if (type === 'batter') {
+            inn.fow.forEach((f) => {
+              if (f.batterId === entity.id) f.batterName = val;
+            });
           }
-          inn.overs.forEach((ov) => {
-            if (type === 'bowler' && ov.bowlerId === entity.id) ov.bowlerName = val;
-          });
+          if (type === 'bowler') {
+            if (inn.currentOver.bowlerId === entity.id) inn.currentOver.bowlerName = val;
+            inn.overs.forEach((ov) => {
+              if (ov.bowlerId === entity.id) ov.bowlerName = val;
+            });
+            inn.batters.forEach((bt) => {
+              if (bt.dismissal && bt.dismissal.bowlerId === entity.id) {
+                bt.dismissalText = formatDismissal(bt.dismissal, val);
+              }
+            });
+          }
           saveState();
           render();
         }
@@ -1562,9 +1952,11 @@
     const inn = getCurrentInnings(match);
     const striker = findBatter(inn, inn.strikerId);
     const nonStriker = findBatter(inn, inn.nonStrikerId);
+    const returningList = getReturningBatters(inn);
     const str = t();
     let chosenId = striker.id;
     let isOut = false;
+    let selectedReturningId = null;
 
     openModal(str.retireTitle, `
       <div class="field">
@@ -1584,6 +1976,11 @@
       <div class="field">
         <label>${str.newBatterName}</label>
         <input id="ret-new-name" type="text" placeholder="${str.batterPrefix} ${inn.batters.length + 1}" maxlength="24" />
+        ${returningList.length ? `
+          <div class="field-hint">${str.returningBatter}:</div>
+          <div class="quick-pick-row" id="ret-return-chips">
+            ${returningList.map((rb) => `<button type="button" class="quick-chip returning" data-rid="${rb.id}" data-rname="${escapeHtml(rb.name)}">↩ ${escapeHtml(rb.name)} (${rb.runs}*)</button>`).join('')}
+          </div>` : ''}
       </div>
       <button type="button" class="btn-primary" id="btn-ret-confirm">${str.confirm}</button>
     `, (body) => {
@@ -1601,21 +1998,43 @@
           isOut = s.dataset.out === '1';
         };
       });
+      body.querySelectorAll('#ret-return-chips .quick-chip').forEach((c) => {
+        c.onclick = () => {
+          selectedReturningId = c.dataset.rid;
+          body.querySelector('#ret-new-name').value = c.dataset.rname;
+        };
+      });
+      body.querySelector('#ret-new-name').addEventListener('input', () => {
+        selectedReturningId = null;
+      });
       body.querySelector('#btn-ret-confirm').onclick = () => {
         pushUndo();
         const bat = findBatter(inn, chosenId);
         const newName = body.querySelector('#ret-new-name').value.trim() || `${str.batterPrefix} ${inn.batters.length + 1}`;
         if (isOut) {
           bat.isOut = true;
+          bat.retiredHurt = false;
           bat.dismissalText = str.retireOutOpt;
           inn.wickets += 1;
-          inn.fow.push({ wicketNum: inn.wickets, runs: inn.runs, over: formatOvers(inn.legalBalls), batterName: bat.name });
+          inn.partnership = { runs: 0, balls: 0 };
+          inn.fow.push({ wicketNum: inn.wickets, runs: inn.runs, over: formatOvers(inn.legalBalls), batterId: bat.id, batterName: bat.name });
         } else {
           bat.retiredHurt = true;
           bat.dismissalText = str.retiredHurt;
         }
-        const nextBat = createBatter(newName);
-        inn.batters.push(nextBat);
+        let nextBat = null;
+        if (selectedReturningId) {
+          const ret = findBatter(inn, selectedReturningId);
+          if (ret && ret.retiredHurt && !ret.isOut) {
+            ret.retiredHurt = false;
+            ret.dismissalText = '';
+            nextBat = ret;
+          }
+        }
+        if (!nextBat) {
+          nextBat = createBatter(newName);
+          inn.batters.push(nextBat);
+        }
         if (chosenId === inn.strikerId) inn.strikerId = nextBat.id;
         else inn.nonStrikerId = nextBat.id;
 
@@ -1699,12 +2118,56 @@
     showToast(str.superOver + '!');
   }
 
+  function openRevisedTargetModal() {
+    const match = state.match;
+    if (!match || match.status !== 'live') return;
+    const inn = getCurrentInnings(match);
+    if (!inn || inn.target === null) return;
+    const str = t();
+    openModal(str.revisedTitle, `
+      <div class="grid-2">
+        <div class="field">
+          <label>${str.revisedTargetLbl}</label>
+          <input id="dls-target" type="number" min="1" max="1000" value="${inn.target}" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label>${str.revisedOversLbl}</label>
+          <input id="dls-overs" type="number" min="1" max="100" value="${inn.maxOvers}" inputmode="numeric" />
+        </div>
+      </div>
+      <button type="button" class="btn-primary" id="btn-dls-save">${str.confirm}</button>
+    `, (body) => {
+      body.querySelector('#btn-dls-save').onclick = () => {
+        pushUndo();
+        const newTarget = Math.max(1, parseInt(body.querySelector('#dls-target').value, 10) || inn.target);
+        const newOvers = Math.max(1, Math.min(100, parseInt(body.querySelector('#dls-overs').value, 10) || inn.maxOvers));
+        inn.target = newTarget;
+        inn.maxOvers = newOvers;
+        inn.isRevisedTarget = true;
+        closeModal();
+        showToast(str.revisedSaved);
+        if (inn.runs >= inn.target || inn.legalBalls >= inn.maxOvers * 6) {
+          completeCurrentInnings();
+        } else {
+          saveState();
+          render();
+        }
+      };
+    });
+  }
+
   function openMenuModal() {
+    cancelPendingBowlerPrompt();
     const str = t();
     const hasMatch = Boolean(state.match);
+    const curInn = hasMatch ? getCurrentInnings(state.match) : null;
+    const canRevise = Boolean(curInn && state.match.status === 'live' && curInn.target !== null);
+    const wakeSupported = 'wakeLock' in navigator;
+
     openModal(str.menuTitle, `
       <div class="menu-list">
         ${hasMatch ? `<button type="button" class="menu-item" id="m-share">${str.menuShare} <span>↗</span></button>` : ''}
+        ${canRevise ? `<button type="button" class="menu-item" id="m-dls">${str.menuRevisedTarget} <span>🌧</span></button>` : ''}
         ${hasMatch && state.match.status === 'live' ? `<button type="button" class="menu-item" id="m-end-inn">${str.menuEndInnings} <span>⇥</span></button>` : ''}
         ${hasMatch && state.match.status === 'break' ? `<button type="button" class="menu-item" id="m-start-inn2">${str.startSecondInnings} <span>▶</span></button>` : ''}
         ${hasMatch ? `<button type="button" class="menu-item" id="m-edit-overs">${str.menuEditTeams} <span>✎</span></button>` : ''}
@@ -1716,6 +2179,15 @@
           <span>${str.menuSound}</span>
           <input type="checkbox" id="m-sound" ${prefs.sound ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--primary)"/>
         </label>
+        ${wakeSupported ? `
+        <label class="menu-item" style="cursor:pointer">
+          <span>${str.menuWakeLock}</span>
+          <input type="checkbox" id="m-wakelock" ${prefs.wakeLock ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--primary)"/>
+        </label>` : ''}
+        <div class="backup-row">
+          <button type="button" class="menu-item menu-item-sm" id="m-export">⬇ ${str.menuExportBackup}</button>
+          <button type="button" class="menu-item menu-item-sm" id="m-import">⬆ ${str.menuImportBackup}</button>
+        </div>
         <button type="button" class="menu-item" id="m-new">${str.menuNewMatch} <span>+</span></button>
         ${hasMatch ? `<button type="button" class="menu-item danger" id="m-discard">${str.menuDiscard} <span>✕</span></button>` : ''}
       </div>
@@ -1723,6 +2195,10 @@
       body.querySelector('#m-share')?.addEventListener('click', () => {
         closeModal();
         shareMatchSummary(getActiveMatchForView());
+      });
+      body.querySelector('#m-dls')?.addEventListener('click', () => {
+        closeModal();
+        openRevisedTargetModal();
       });
       body.querySelector('#m-end-inn')?.addEventListener('click', () => {
         closeModal();
@@ -1746,6 +2222,20 @@
       body.querySelector('#m-sound').addEventListener('change', (e) => {
         prefs.sound = e.target.checked;
         savePrefs();
+      });
+      body.querySelector('#m-wakelock')?.addEventListener('change', (e) => {
+        prefs.wakeLock = e.target.checked;
+        savePrefs();
+        syncWakeLock();
+        showToast(prefs.wakeLock ? str.wakeOn : str.wakeOff);
+      });
+      body.querySelector('#m-export').addEventListener('click', () => {
+        exportBackup();
+      });
+      body.querySelector('#m-import').addEventListener('click', () => {
+        closeModal();
+        $('import-file-input').value = '';
+        $('import-file-input').click();
       });
       body.querySelector('#m-new').addEventListener('click', () => {
         closeModal();
@@ -1923,7 +2413,7 @@
       $('setup-history-list').innerHTML = historyList.slice(0, 3).map((m) => {
         const scoreSummary = m.innings.slice(-2).map((inn) => `${m.teams[inn.battingTeamIdx]} ${inn.runs}/${inn.wickets}`).join(' vs ');
         return `<div class="mini-history-item" data-mid="${m.id}">
-          <span><strong>${escapeHtml(scoreSummary)}</strong><br><small style="color:var(--text-muted)">${escapeHtml(m.resultText || '')}</small></span>
+          <span><strong>${escapeHtml(scoreSummary)}</strong><br><small style="color:var(--text-muted)">${escapeHtml(getMatchResultText(m))}</small></span>
           <span style="color:var(--primary);font-weight:700">→</span>
         </div>`;
       }).join('');
@@ -1975,8 +2465,9 @@
     const crr = calcRate(inn.runs, inn.legalBalls);
     $('live-crr').textContent = crr;
 
-    // Target / RRR
+    // Target / RRR & 2nd Innings Par Comparison
     const targetBanner = $('target-banner');
+    const compBanner = $('comparison-banner');
     const rrrWrap = $('rrr-wrap');
     if (inn.target !== null && match.status === 'live') {
       const needRuns = Math.max(0, inn.target - inn.runs);
@@ -1985,12 +2476,34 @@
       $('live-rrr').textContent = remBalls > 0 ? ((needRuns * 6) / remBalls).toFixed(2) : '0.00';
       targetBanner.classList.remove('hidden');
       targetBanner.textContent = needRuns > 0 ? str.needToWin(needRuns, remBalls, match.teams[inn.battingTeamIdx]) : str.targetReached;
+
+      const prevInn = match.innings[match.currentInningsIdx - 1];
+      if (prevInn && inn.legalBalls > 0 && !inn.isSuperOver) {
+        const atSame = getScoreAtBall(prevInn, inn.legalBalls);
+        if (atSame.exact) {
+          const diff = inn.runs - atSame.runs;
+          const prevTeam = escapeHtml(match.teams[prevInn.battingTeamIdx]);
+          const ovStr = formatOvers(inn.legalBalls);
+          compBanner.classList.remove('hidden');
+          compBanner.innerHTML = diff > 0
+            ? str.parAhead(prevTeam, ovStr, atSame.runs, atSame.wickets, diff)
+            : diff < 0
+            ? str.parBehind(prevTeam, ovStr, atSame.runs, atSame.wickets, diff)
+            : str.parLevel(prevTeam, ovStr, atSame.runs, atSame.wickets);
+        } else {
+          compBanner.classList.add('hidden');
+        }
+      } else {
+        compBanner.classList.add('hidden');
+      }
     } else if (inn.target !== null) {
       rrrWrap.classList.add('hidden');
+      compBanner.classList.add('hidden');
       targetBanner.classList.remove('hidden');
       targetBanner.textContent = str.targetLabel(inn.target);
     } else {
       rrrWrap.classList.add('hidden');
+      compBanner.classList.add('hidden');
       targetBanner.classList.add('hidden');
     }
 
@@ -2007,7 +2520,7 @@
       const lastInnA = match.innings[match.currentInningsIdx - 1];
       const lastInnB = match.innings[match.currentInningsIdx];
       const isTie = Boolean(lastInnA && lastInnB && lastInnA.runs === lastInnB.runs);
-      $('match-result-text').textContent = match.resultText;
+      $('match-result-text').textContent = getMatchResultText(match);
       const motmEl = $('match-result-motm');
       const motm = getManOfTheMatch(match);
       if (motm) {
@@ -2020,12 +2533,14 @@
         <button type="button" class="btn-primary btn-sm" id="btn-result-scorecard">${str.scorecard}</button>
         <button type="button" class="btn-secondary btn-sm" id="btn-result-share">${str.share}</button>
         ${isTie ? `<button type="button" class="btn-danger btn-sm" id="btn-result-superover">${str.startSuperOver}</button>` : ''}
+        ${state.undoStack.length ? `<button type="button" class="btn-outline btn-sm" id="btn-result-undo">${str.undoLastBallBtn}</button>` : ''}
         <button type="button" class="btn-outline btn-sm" id="btn-result-rematch">${str.newMatch}</button>
       `;
       resBanner.querySelector('.result-actions').innerHTML = actionsHtml;
       resBanner.querySelector('#btn-result-scorecard').onclick = () => { state.activeTab = 'scorecard'; render(); };
       resBanner.querySelector('#btn-result-share').onclick = () => shareMatchSummary(match);
       resBanner.querySelector('#btn-result-rematch').onclick = () => { state.activeTab = 'setup'; render(); };
+      resBanner.querySelector('#btn-result-undo')?.addEventListener('click', undoLastAction);
       resBanner.querySelector('#btn-result-superover')?.addEventListener('click', startSuperOver);
     } else if (match.status === 'break') {
       resBanner.classList.remove('hidden');
@@ -2034,9 +2549,11 @@
       resBanner.querySelector('.result-actions').innerHTML = `
         <button type="button" class="btn-primary btn-sm" id="btn-break-start">${str.startSecondInnings}</button>
         <button type="button" class="btn-secondary btn-sm" id="btn-break-sc">${str.scorecard}</button>
+        ${state.undoStack.length ? `<button type="button" class="btn-outline btn-sm" id="btn-break-undo">${str.undoLastBallBtn}</button>` : ''}
       `;
       resBanner.querySelector('#btn-break-start').onclick = openInningsBreakModal;
       resBanner.querySelector('#btn-break-sc').onclick = () => { state.activeTab = 'scorecard'; render(); };
+      resBanner.querySelector('#btn-break-undo')?.addEventListener('click', undoLastAction);
     } else {
       resBanner.classList.add('hidden');
     }
@@ -2086,8 +2603,14 @@
       track.scrollLeft = track.scrollWidth;
     }
 
-    // Pad disabled state when match paused/ended
+    // Pad disabled state & Free Hit visual cue
     const padActive = match.status === 'live';
+    const wktBtn = $('scoring-pad').querySelector('[data-action="wicket"]');
+    if (wktBtn) {
+      wktBtn.classList.toggle('freehit-mode', padActive && inn.freeHit);
+      const subLbl = $('lbl-pad-out');
+      if (subLbl) subLbl.textContent = (padActive && inn.freeHit) ? str.runOutOnly : str.padOut;
+    }
     $('scoring-pad').querySelectorAll('.pad-btn').forEach((btn) => {
       if (btn.dataset.action === 'undo') {
         btn.disabled = state.undoStack.length === 0;
@@ -2164,6 +2687,7 @@
     const inn = match.innings[idx];
     const totalExtras = inn.extras.wd + inn.extras.nb + inn.extras.b + inn.extras.lb;
     const fowText = inn.fow.map((f) => `${f.wicketNum}-${f.runs} (${escapeHtml(f.batterName)}, ${f.over})`).join(', ');
+    const analytics = computeInningsAnalytics(inn);
 
     $('scorecard-content').innerHTML = `
       <div class="card">
@@ -2207,6 +2731,22 @@
           <strong>${inn.runs}/${inn.wickets}</strong>
         </div>
         ${fowText ? `<div class="fow-wrap"><strong>${str.fallOfWickets}:</strong> ${fowText}</div>` : ''}
+        ${analytics.hasOvers ? `
+          <div class="stats-pills-row">
+            <div class="mini-stat-box">
+              <span class="mini-stat-val">${analytics.dotPct}%</span>
+              <span class="mini-stat-lbl">${str.dotPct}</span>
+            </div>
+            <div class="mini-stat-box">
+              <span class="mini-stat-val">${analytics.boundaryRuns}</span>
+              <span class="mini-stat-lbl">${str.boundaryRuns} (${analytics.fours}×4, ${analytics.sixes}×6)</span>
+            </div>
+            <div class="mini-stat-box">
+              <span class="mini-stat-val">${analytics.last2Runs}/${analytics.last2Wkts}</span>
+              <span class="mini-stat-lbl">${str.lastTwoOvers}</span>
+            </div>
+          </div>
+        ` : ''}
       </div>
 
       <div class="card mt-6">
@@ -2320,7 +2860,7 @@
       return `<div class="card history-card">
         <div class="history-date">${dateStr} • ${m.overs} ${str.overWord}</div>
         ${scoresHtml}
-        <div class="history-result">${escapeHtml(m.resultText || '')}</div>
+        <div class="history-result">${escapeHtml(getMatchResultText(m))}</div>
         ${motmHtml}
         <div class="history-actions">
           <button type="button" class="btn-secondary btn-xs" data-view="${m.id}">${str.viewScore}</button>
@@ -2480,6 +3020,7 @@
     // Bottom navigation
     document.querySelectorAll('#bottom-nav .nav-btn').forEach((btn) => {
       btn.onclick = () => {
+        cancelPendingBowlerPrompt();
         const tab = btn.dataset.tab;
         if (tab === 'live' && !state.match) {
           state.activeTab = 'setup';
@@ -2490,12 +3031,59 @@
         render();
       };
     });
+
+    // JSON Backup Import
+    $('import-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleImportFile(file);
+    });
+
+    // Re-acquire Wake Lock when returning to tab
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncWakeLock();
+    });
+
+    // Keyboard shortcuts for desktop/tablet scorers
+    document.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'live' || !state.match || state.match.status !== 'live') return;
+      if (!$('modal-backdrop').classList.contains('hidden')) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (['0', '1', '2', '3', '4', '6'].includes(e.key)) {
+        e.preventDefault();
+        recordDelivery({ type: 'normal', batRuns: Number(e.key) });
+      } else if (e.key.toLowerCase() === 'w') {
+        e.preventDefault();
+        openWicketModal();
+      } else if (e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undoLastAction();
+      } else if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        pushUndo();
+        swapStrike(getCurrentInnings());
+        saveState();
+        renderLive();
+        showToast(t().strikeSwapped);
+      }
+    });
   }
 
   // --- Service Worker ---
   function registerSW() {
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              showToast(t().updateAvailable);
+            }
+          });
+        });
+      }).catch(() => {});
     }
   }
 
@@ -2503,5 +3091,6 @@
   loadStorage();
   bindEvents();
   render();
+  syncWakeLock();
   registerSW();
 })();
