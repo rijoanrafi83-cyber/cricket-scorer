@@ -203,7 +203,16 @@
       wakeUnsupported: 'এই ব্রাউজারে Wake Lock সাপোর্ট করে না',
       updateAvailable: 'নতুন আপডেট প্রস্তুত — রিফ্রেশ করুন',
       undoLastBallBtn: '↶ শেষ বল আনডু',
-      storageFullWarn: 'স্টোরেজ প্রায় পূর্ণ — ব্যাকআপ নিয়ে পুরোনো ম্যাচ মুছুন'
+      storageFullWarn: 'স্টোরেজ প্রায় পূর্ণ — ব্যাকআপ নিয়ে পুরোনো ম্যাচ মুছুন',
+      posterTitle: 'ম্যাচ পোস্টার শেয়ার',
+      posterGenerating: 'পোস্টার তৈরি হচ্ছে...',
+      posterShareImage: 'ইমেজ শেয়ার করুন',
+      posterDownload: 'PNG ডাউনলোড',
+      posterCopyText: 'টেক্সট কপি',
+      posterDownloaded: 'পোস্টার PNG ডাউনলোড হয়েছে!',
+      posterThemeEmerald: 'স্ট্যাডিয়াম',
+      posterThemeGold: 'ফাইনাল গোল্ড',
+      posterThemeBlue: 'নাইট ব্লু'
     },
     en: {
       appTitle: 'Cricket Scorer',
@@ -399,7 +408,16 @@
       wakeUnsupported: 'Wake Lock not supported on this browser',
       updateAvailable: 'Update ready — refresh to apply',
       undoLastBallBtn: '↶ Undo Last Ball',
-      storageFullWarn: 'Storage almost full — export backup & clear old matches'
+      storageFullWarn: 'Storage almost full — export backup & clear old matches',
+      posterTitle: 'Share Match Poster',
+      posterGenerating: 'Generating poster...',
+      posterShareImage: 'Share Image',
+      posterDownload: 'Download PNG',
+      posterCopyText: 'Copy Text',
+      posterDownloaded: 'Poster PNG downloaded!',
+      posterThemeEmerald: 'Stadium',
+      posterThemeGold: 'Final Gold',
+      posterThemeBlue: 'Night Blue'
     }
   };
 
@@ -1521,15 +1539,9 @@
     return lines.join('\n');
   }
 
-  async function shareMatchSummary(match) {
+  async function copyTextSummary(match) {
     const text = buildShareSummary(match);
     if (!text) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `${match.teams[0]} vs ${match.teams[1]}`, text });
-        return;
-      } catch (_) {}
-    }
     try {
       await navigator.clipboard.writeText(text);
       showToast(t().copiedToast);
@@ -1542,6 +1554,118 @@
       ta.remove();
       showToast(t().copiedToast);
     }
+  }
+
+  function downloadPoster(posterObj) {
+    if (!posterObj || !posterObj.dataUrl) return;
+    const a = document.createElement('a');
+    a.href = posterObj.dataUrl;
+    a.download = posterObj.filename || 'cricket-match.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(t().posterDownloaded);
+  }
+
+  async function shareMatchSummary(match) {
+    if (!match) return;
+    if (!window.CricketPoster || typeof window.CricketPoster.generateMatchPoster !== 'function') {
+      await copyTextSummary(match);
+      return;
+    }
+
+    const str = t();
+    let selectedTheme = prefs.posterTheme || 'emerald';
+    let currentPoster = null;
+    const motm = getManOfTheMatch(match);
+    const motmPills = motm ? buildMotmStatPills(motm.player) : [];
+    const resultText = getMatchResultText(match);
+
+    openModal(str.posterTitle, `
+      <div class="poster-preview-wrap" id="poster-preview-wrap">
+        <div class="poster-loading">${str.posterGenerating}</div>
+      </div>
+      <div class="theme-swatches" id="poster-themes">
+        <button type="button" class="swatch-btn ${selectedTheme === 'emerald' ? 'active' : ''}" data-theme="emerald">
+          <span class="swatch-dot swatch-emerald"></span>${str.posterThemeEmerald}
+        </button>
+        <button type="button" class="swatch-btn ${selectedTheme === 'gold' ? 'active' : ''}" data-theme="gold">
+          <span class="swatch-dot swatch-gold"></span>${str.posterThemeGold}
+        </button>
+        <button type="button" class="swatch-btn ${selectedTheme === 'blue' ? 'active' : ''}" data-theme="blue">
+          <span class="swatch-dot swatch-blue"></span>${str.posterThemeBlue}
+        </button>
+      </div>
+      <button type="button" class="btn-primary" id="btn-poster-share">📤 ${str.posterShareImage}</button>
+      <div class="poster-actions-row">
+        <button type="button" class="btn-secondary btn-sm" id="btn-poster-download">⬇ ${str.posterDownload}</button>
+        <button type="button" class="btn-outline btn-sm" id="btn-poster-copy">📋 ${str.posterCopyText}</button>
+      </div>
+    `, (body) => {
+      const renderPoster = async () => {
+        const wrap = body.querySelector('#poster-preview-wrap');
+        if (!wrap) return;
+        const poster = await window.CricketPoster.generateMatchPoster({
+          match,
+          theme: selectedTheme,
+          lang: prefs.lang,
+          resultText,
+          motm,
+          motmPills,
+          labels: { motmLabel: str.motmLabel, motmImpact: str.motmImpact }
+        });
+        if (!poster) return;
+        currentPoster = poster;
+        const latestWrap = body.querySelector('#poster-preview-wrap');
+        if (latestWrap) {
+          latestWrap.innerHTML = `<img src="${poster.dataUrl}" alt="${escapeHtml(match.teams[0])} vs ${escapeHtml(match.teams[1])}" class="poster-preview-img" />`;
+        }
+      };
+
+      body.querySelectorAll('#poster-themes .swatch-btn').forEach((btn) => {
+        btn.onclick = () => {
+          selectedTheme = btn.dataset.theme;
+          prefs.posterTheme = selectedTheme;
+          savePrefs();
+          body.querySelectorAll('#poster-themes .swatch-btn').forEach((b) => b.classList.toggle('active', b.dataset.theme === selectedTheme));
+          renderPoster();
+        };
+      });
+
+      body.querySelector('#btn-poster-share').onclick = async () => {
+        if (!currentPoster) await renderPoster();
+        if (!currentPoster) return;
+        const text = buildShareSummary(match);
+        try {
+          if (currentPoster.blob && navigator.share && typeof File !== 'undefined') {
+            const file = new File([currentPoster.blob], currentPoster.filename, { type: 'image/png' });
+            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                title: `${match.teams[0]} vs ${match.teams[1]}`,
+                text
+              });
+              return;
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        // Fallback: download PNG so user can share immediately from gallery
+        downloadPoster(currentPoster);
+      };
+
+      body.querySelector('#btn-poster-download').onclick = async () => {
+        if (!currentPoster) await renderPoster();
+        downloadPoster(currentPoster);
+      };
+
+      body.querySelector('#btn-poster-copy').onclick = () => {
+        copyTextSummary(match);
+      };
+
+      renderPoster();
+    });
   }
 
   // --- Modals ---

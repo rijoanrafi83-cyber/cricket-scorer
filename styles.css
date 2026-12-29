@@ -1718,3 +1718,75 @@ button {
   padding-top: 6px;
   border-top: 1px dashed var(--border);
 }
+
+/* Match Share Poster Preview Modal */
+.poster-preview-wrap {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #062116;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  max-height: 52dvh;
+}
+
+.poster-preview-img {
+  width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+  display: block;
+}
+
+.poster-loading {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 40px 16px;
+}
+
+.theme-swatches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.swatch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.swatch-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.swatch-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.swatch-emerald { background: linear-gradient(135deg, #147d4e, #052416); }
+.swatch-gold { background: linear-gradient(135deg, #facc15, #5e3b05); }
+.swatch-blue { background: linear-gradient(135deg, #38bdf8, #081b38); }
+
+.poster-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
