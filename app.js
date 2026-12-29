@@ -6,6 +6,103 @@
   const PREFS_KEY = 'cricket_scorer_prefs_v1';
   const SCHEMA_VERSION = 2;
   const MAX_UNDO = 60;
+  const MAX_HISTORY = 200;
+  const IDB_NAME = 'CricketScorerDB';
+  const IDB_STORE = 'kv';
+  let idbPromise = null;
+
+  function openIDB() {
+    if (idbPromise) return idbPromise;
+    if (!('indexedDB' in window)) return Promise.resolve(null);
+    idbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    return idbPromise;
+  }
+
+  async function idbGet(key) {
+    const db = await openIDB();
+    if (!db) return undefined;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(undefined);
+      } catch (_) {
+        resolve(undefined);
+      }
+    });
+  }
+
+  async function idbSet(key, val) {
+    const db = await openIDB();
+    if (!db) return;
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+    } catch (_) {}
+  }
+
+  async function requestPersistentStorage() {
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        const persisted = await navigator.storage.persisted();
+        if (!persisted) await navigator.storage.persist();
+      }
+    } catch (_) {}
+  }
+
+  async function hydrateFromIndexedDB() {
+    try {
+      const idbHist = await idbGet(HISTORY_KEY);
+      let changed = false;
+      if (Array.isArray(idbHist) && idbHist.length > 0) {
+        const normalized = idbHist.map(normalizeMatch).filter(Boolean);
+        const existingIds = new Set(historyList.map((m) => m.id));
+        normalized.forEach((m) => {
+          if (!existingIds.has(m.id)) {
+            historyList.push(m);
+            existingIds.add(m.id);
+            changed = true;
+          }
+        });
+        if (changed) {
+          historyList.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+          historyList = historyList.slice(0, MAX_HISTORY);
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList)); } catch (_) {}
+        }
+      } else if (historyList.length > 0) {
+        // Seed IndexedDB from existing localStorage history
+        await idbSet(HISTORY_KEY, historyList);
+      }
+
+      if (!state.match) {
+        const idbState = await idbGet(STORAGE_KEY);
+        const m = idbState && idbState.match ? normalizeMatch(idbState.match) : null;
+        if (m) {
+          state.match = m;
+          state.scorecardInningsIdx = m.currentInningsIdx || 0;
+          state.oversInningsIdx = m.currentInningsIdx || 0;
+          state.activeTab = 'live';
+          changed = true;
+        }
+      }
+      if (changed) render();
+    } catch (_) {}
+  }
 
   // --- Localization ---
   const I18N = {
@@ -744,27 +841,43 @@
   }
 
   function saveState() {
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      match: state.match,
+      undoStack: state.undoStack.slice(-15)
+    };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        schemaVersion: SCHEMA_VERSION,
-        match: state.match,
-        undoStack: state.undoStack.slice(-25)
-      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) {
-      showToast(t().storageFullWarn);
+      // Fallback: save match without undo history to avoid QuotaExceededError on long matches
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
+          match: state.match,
+          undoStack: []
+        }));
+      } catch (__) {
+        showToast(t().storageFullWarn);
+      }
     }
+    idbSet(STORAGE_KEY, { schemaVersion: SCHEMA_VERSION, match: state.match });
   }
 
   function savePrefs() {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     } catch (_) {}
+    idbSet(PREFS_KEY, prefs);
   }
 
   function saveHistory() {
+    const trimmed = historyList.slice(0, MAX_HISTORY);
     try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList.slice(0, 60)));
-    } catch (_) {}
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+    } catch (_) {
+      showToast(t().storageFullWarn);
+    }
+    idbSet(HISTORY_KEY, trimmed);
   }
 
   function pushUndo() {
@@ -3216,5 +3329,7 @@
   bindEvents();
   render();
   syncWakeLock();
+  requestPersistentStorage();
+  hydrateFromIndexedDB();
   registerSW();
 })();
